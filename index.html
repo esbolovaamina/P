@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11.4.2 Түзулер арасындағы бұрыш — Функционалдық сауаттылық</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- MathJax математикалық формулалар үшін -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #EEF2FF;
+            background-image: radial-gradient(#C7D2FE 2.5px, transparent 2.5px), radial-gradient(#C7D2FE 2.5px, #EEF2FF 2.5px);
+            background-size: 42px 42px;
+            background-position: 0 0, 21px 21px;
+            overflow-x: hidden;
+        }
+
+        .cartoon-card {
+            border: 4px solid #1E293B;
+            box-shadow: 8px 8px 0px #1E293B;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .cartoon-card:hover {
+            transform: translate(-2px, -4px);
+            box-shadow: 10px 12px 0px #1E293B;
+        }
+
+        .cartoon-btn {
+            border: 3px solid #1E293B;
+            box-shadow: 4px 4px 0px #1E293B;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .cartoon-btn:hover {
+            transform: translate(-1px, -2px);
+            box-shadow: 5px 6px 0px #1E293B;
+        }
+
+        .cartoon-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px #1E293B;
+        }
+
+        .cartoon-badge {
+            border: 3px solid #1E293B;
+            box-shadow: 3px 3px 0px #1E293B;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(-10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .solution-box {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E0E7FF;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4F46E5;
+            border: 2px solid #1E293B;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-900 pb-16">
+
+    <!-- Тақырып бөлімі -->
+    <header class="relative pt-8 pb-6 px-4 max-w-6xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 bg-amber-300 px-5 py-1.5 rounded-full cartoon-badge font-black text-xs sm:text-sm uppercase tracking-wider mb-4 text-slate-900">
+            📐 Геометрия • 11-сынып • ОМ: 11.4.2 • PISA / Функционалдық сауаттылық
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+            Түзулер арасындағы бұрыш
+        </h1>
+        <p class="mt-3 text-base sm:text-lg font-bold text-slate-700 max-w-2xl mx-auto">
+            Түзулердің теңдеулері бойынша бұрышты табуға арналған 4 өмірлік-тәжірибелік карточка. Жағдаятты талдап, <span class="bg-emerald-300 px-2 py-0.5 rounded-lg border-2 border-slate-900">«Шешуін көру»</span> батырмасымен жауабын тексер!
+        </p>
+
+        <!-- Сүзгі батырмалары -->
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button onclick="filterCards('all')" id="btn-all" class="filter-btn cartoon-btn bg-slate-900 text-white font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base">
+                🌟 Барлық жағдаяттар (4)
+            </button>
+            <button onclick="filterCards('easy')" id="btn-easy" class="filter-btn cartoon-btn bg-emerald-300 text-slate-900 font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base">
+                🌱 I деңгей (Бұрыштық коэффициент)
+            </button>
+            <button onclick="filterCards('medium')" id="btn-medium" class="filter-btn cartoon-btn bg-amber-300 text-slate-900 font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base">
+                ⚡ II деңгей (Жалпы теңдеу)
+            </button>
+            <button onclick="filterCards('hard')" id="btn-hard" class="filter-btn cartoon-btn bg-rose-400 text-slate-900 font-extrabold px-4 py-2 rounded-xl text-sm sm:text-base">
+                🔥 III деңгей (Жобалау және зерттеу)
+            </button>
+        </div>
+
+        <!-- Прогресс индикаторы -->
+        <div class="mt-6 max-w-md mx-auto bg-white p-3 rounded-2xl border-3 border-slate-900 shadow-[4px_4px_0px_#1E293B] flex items-center justify-between gap-3">
+            <span class="font-extrabold text-sm text-slate-700">🎯 Орындалғаны:</span>
+            <div class="flex-1 bg-slate-200 h-4 rounded-full border-2 border-slate-900 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="progress-text" class="font-black text-sm text-slate-900">0 / 4</span>
+        </div>
+    </header>
+
+    <!-- Карточкалар торы -->
+    <main class="max-w-6xl mx-auto px-4 mt-4">
+        <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Карточкалар JS арқылы салынады -->
+        </div>
+    </main>
+
+    <!-- Формулалар анықтамалығы -->
+    <footer class="max-w-5xl mx-auto px-4 mt-14">
+        <div class="bg-yellow-200 rounded-3xl p-6 cartoon-card flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-16 h-16 shrink-0 bg-white rounded-2xl cartoon-badge flex items-center justify-center text-4xl">
+                🧭
+            </div>
+            <div class="w-full">
+                <h3 class="font-black text-xl text-slate-900">Негізгі формулалар (11.4.2):</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2 text-sm sm:text-base font-bold text-slate-800">
+                    <div class="bg-white/90 p-3.5 rounded-xl border-2 border-slate-900">
+                        <b>1) Бұрыштық коэффициенттер арқылы ($y = k_1x + b_1$, $y = k_2x + b_2$):</b>
+                        $$\operatorname{tg}\varphi = \left|\frac{k_2 - k_1}{1 + k_1 k_2}\right|$$
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-xl border-2 border-slate-900">
+                        <b>2) Жалпы теңдеулер ($A_1x+B_1y+C_1=0$) арқылы:</b>
+                        $$\cos\varphi = \frac{|A_1 A_2 + B_1 B_2|}{\sqrt{A_1^2 + B_1^2}\cdot\sqrt{A_2^2 + B_2^2}}$$
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Функционалдық сауаттылыққа арналған 4 деңгейлік карточка
+        const cardsData = [
+            {
+                id: 1,
+                level: 'easy',
+                levelTitle: 'I Деңгей • Қолдану',
+                cardBg: 'bg-emerald-50',
+                headerBg: 'bg-emerald-400',
+                mascot: '🤖',
+                domain: 'Робототехника және навигация',
+                title: '№1 Карточка. Роботтардың қиылысу траекториясы',
+                story: `Қоймадағы екі автономды робот координаттық жазықтықта түзу сызықты траекториямен қозғалады. Бірінші роботтың жолы $y = 2x + 1$, ал екінші роботтың жолы $y = -3x + 6$ теңдеуімен берілген. Қауіпсіздік датчигі дұрыс жұмыс істеуі үшін роботтардың траекториялары қандай сүйір бұрышпен қиылысатынын анықтаңыз.`,
+                svgDiagram: `
+                    <svg viewBox="0 0 240 110" class="w-full h-24 mx-auto">
+                        <line x1="20" y1="90" x2="220" y2="90" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4"/>
+                        <line x1="40" y1="95" x2="150" y2="15" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="80" y1="15" x2="200" y2="95" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M 103 49 A 18 18 0 0 1 128 48" fill="none" stroke="#1E293B" stroke-width="2.5"/>
+                        <text x="112" y="36" font-size="13" font-weight="900" fill="#1E293B">φ</text>
+                        <circle cx="115" cy="45" r="4" fill="#FACC15" stroke="#1E293B" stroke-width="2"/>
+                    </svg>
+                `,
+                steps: [
+                    `<b>1-қадам (Коэффициенттерді анықтау):</b> Түзулердің бұрыштық коэффициенттерін жазып аламыз:
+                     $$k_1 = 2, \\quad k_2 = -3$$`,
+                    `<b>2-қадам (Формуланы қолдану):</b> Екі түзудің арасындағы сүйір бұрыштың тангенсін табамыз:
+                     $$\\operatorname{tg}\\varphi = \\left|\\frac{k_2 - k_1}{1 + k_1 \\cdot k_2}\\right| = \\left|\\frac{-3 - 2}{1 + 2 \\cdot (-3)}\\right|$$`,
+                    `<b>3-қадам (Есептеу):</b>
+                     $$\\operatorname{tg}\\varphi = \\left|\\frac{-5}{1 - 6}\\right| = \\left|\\frac{-5}{-5}\\right| = 1$$`,
+                    `<b>4-қадам (Бұрышты табу):</b> $\\operatorname{tg}\\varphi = 1$ болғандықтан, $\\varphi = 45^\\circ$.`
+                ],
+                answer: '$45^\\circ$'
+            },
+            {
+                id: 2,
+                level: 'medium',
+                levelTitle: 'II Деңгей • Талдау',
+                cardBg: 'bg-amber-50',
+                headerBg: 'bg-amber-400',
+                mascot: '🏗️',
+                domain: 'Сәулет және құрылыс',
+                title: '№2 Карточка. Ғимараттың шатыр арқалықтары',
+                story: `Сәулетші заманауи эко-үйдің шатырын жобалауда. Координаттық сызбада шатырдың сол жақ еңісі $x - \\sqrt{3}y + 4 = 0$ түзуімен, ал оң жақ еңісі $\\sqrt{3}x - y - 2 = 0$ түзуімен модельденген. Құрылыс нормасы бойынша шатыр төбесіндегі қиылысу бұрышын (сүйір бұрышын) градуспен табыңыз.`,
+                svgDiagram: `
+                    <svg viewBox="0 0 240 110" class="w-full h-24 mx-auto">
+                        <polygon points="30,90 120,25 210,90" fill="#FEF3C7" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                        <path d="M 105 36 A 20 20 0 0 0 135 36" fill="none" stroke="#D97706" stroke-width="3"/>
+                        <text x="115" y="54" font-size="13" font-weight="900" fill="#1E293B">φ</text>
+                        <line x1="20" y1="90" x2="220" y2="90" stroke="#1E293B" stroke-width="3"/>
+                    </svg>
+                `,
+                steps: [
+                    `<b>1-қадам (Нормаль векторларды алу):</b> Түзулердің жалпы теңдеулерінен бағыттаушы/нормаль векторлардың координаттарын аламыз:
+                     $$\\vec{n}_1 = (1; -\\sqrt{3}), \\quad \\vec{n}_2 = (\\sqrt{3}; -1)$$`,
+                    `<b>2-қадам (Косинус формуласын қолдану):</b>
+                     $$\\cos\\varphi = \\frac{|A_1 A_2 + B_1 B_2|}{\\sqrt{A_1^2 + B_1^2}\\cdot\\sqrt{A_2^2 + B_2^2}}$$`,
+                    `<b>3-қадам (Мәндерді орнына қою):</b>
+                     $$\\cos\\varphi = \\frac{|1 \\cdot \\sqrt{3} + (-\\sqrt{3}) \\cdot (-1)|}{\\sqrt{1^2 + (-\\sqrt{3})^2}\\cdot\\sqrt{(\\sqrt{3})^2 + (-1)^2}} = \\frac{|\\sqrt{3} + \\sqrt{3}|}{\\sqrt{4} \\cdot \\sqrt{4}}$$`,
+                    `<b>4-қадам (Бұрышты есептеу):</b>
+                     $$\\cos\\varphi = \\frac{2\\sqrt{3}}{2 \\cdot 2} = \\frac{\\sqrt{3}}{2} \\implies \\varphi = 30^\\circ$$`
+                ],
+                answer: '$30^\\circ$'
+            },
+            {
+                id: 3,
+                level: 'medium',
+                levelTitle: 'II Деңгей • Талдау',
+                cardBg: 'bg-sky-50',
+                headerBg: 'bg-sky-400',
+                mascot: '☀️',
+                domain: 'Жасыл энергетика',
+                title: '№3 Карточка. Күн панельдерін баптау',
+                story: `Күн электр станциясында күн сәулесінің түсу бағыты $3x + y - 5 = 0$ түзуімен, ал күн панелінің беткі жазықтығының қимасы $2x - y + 4 = 0$ түзуімен берілген. Энергияны максималды өндіру үшін күн сәулесі мен панель арасындағы бұрыштың тангенсін (немесе бұрыштың өзін) табыңыз.`,
+                svgDiagram: `
+                    <svg viewBox="0 0 240 110" class="w-full h-24 mx-auto">
+                        <line x1="40" y1="85" x2="180" y2="35" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="85" y1="15" x2="125" y2="95" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5,3"/>
+                        <circle cx="80" cy="18" r="10" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+                        <text x="115" y="52" font-size="13" font-weight="900" fill="#1E293B">φ</text>
+                    </svg>
+                `,
+                steps: [
+                    `<b>1-қадам (Түзулерді $y = kx + b$ түріне келтіру):</b><br>
+                     1-түзу (сәуле): $y = -3x + 5 \\implies k_1 = -3$.<br>
+                     2-түзу (панель): $y = 2x + 4 \\implies k_2 = 2$.`,
+                    `<b>2-қадам (Бұрыштық коэффициенттер шартын тексеру):</b>
+                     $$\\operatorname{tg}\\varphi = \\left|\\frac{k_2 - k_1}{1 + k_1 k_2}\\right| = \\left|\\frac{2 - (-3)}{1 + (-3)\\cdot 2}\\right|$$`,
+                    `<b>3-қадам (Есептеу):</b>
+                     $$\\operatorname{tg}\\varphi = \\left|\\frac{5}{1 - 6}\\right| = \\left|\\frac{5}{-5}\\right| = 1$$`,
+                    `<b>4-қадам (Қорытынды):</b> $\\operatorname{tg}\\varphi = 1 \\implies \\varphi = 45^\\circ$. (Ескерту: панельді $90^\\circ$-қа бұрса, ПӘК жоғары болады).`
+                ],
+                answer: '$\\operatorname{tg}\\varphi = 1$ ($\\varphi = 45^\\circ$)'
+            },
+            {
+                id: 4,
+                level: 'hard',
+                levelTitle: 'III Деңгей • Жобалау',
+                cardBg: 'bg-rose-50',
+                headerBg: 'bg-rose-400',
+                mascot: '🛰️',
+                domain: 'Қала құрылысы және GIS-жүйе',
+                title: '№4 Карточка. Жаңа веложол жобасы (Кері есеп)',
+                story: `Қалалық саябақтың картасында орталық аллея $y = \\frac{1}{2}x + 3$ түзуінің бойымен өтеді. Сәулетшілер аллеямен $45^\\circ$ сүйір бұрыш жасап қиылысатын және $A(2; 4)$ нүктесіндегі субұрқақ арқылы өтетін жаңа веложол салмақшы. Веложолдың теңдеуін жазыңыз (мүмкін болатын екі бағыттың бірін немесе екеуін де табыңыз).`,
+                svgDiagram: `
+                    <svg viewBox="0 0 240 110" class="w-full h-24 mx-auto">
+                        <line x1="25" y1="80" x2="215" y2="35" stroke="#475569" stroke-width="4"/>
+                        <line x1="70" y1="95" x2="175" y2="15" stroke="#E11D48" stroke-width="3.5" stroke-dasharray="6,4"/>
+                        <circle cx="122" cy="56" r="5" fill="#38BDF8" stroke="#1E293B" stroke-width="2"/>
+                        <text x="132" y="68" font-size="11" font-weight="900" fill="#1E293B">A(2;4)</text>
+                        <text x="135" y="42" font-size="12" font-weight="900" fill="#E11D48">45°</text>
+                    </svg>
+                `,
+                steps: [
+                    `<b>1-қадам (Берілгенін жазу):</b> Аллеяның бұрыштық коэффициенті $k_1 = \\frac{1}{2}$, қиылысу бұрышы $\\varphi = 45^\\circ$, демек $\\operatorname{tg}45^\\circ = 1$. Веложолдың коэффициентін $k_2$ деп алайық.`,
+                    `<b>2-қадам (Теңдеу құру):</b>
+                     $$\\left|\\frac{k_2 - 0.5}{1 + 0.5 k_2}\\right| = 1$$`,
+                    `<b>3-қадам (Екі жағдайды шешу):</b><br>
+                     <b>1-жағдай:</b> $\\frac{k_2 - 0.5}{1 + 0.5 k_2} = 1 \\implies k_2 - 0.5 = 1 + 0.5 k_2 \\implies 0.5 k_2 = 1.5 \\implies k_2 = 3$.<br>
+                     <b>2-жағдай:</b> $\\frac{k_2 - 0.5}{1 + 0.5 k_2} = -1 \\implies k_2 - 0.5 = -1 - 0.5 k_2 \\implies 1.5 k_2 = -0.5 \\implies k_2 = -\\frac{1}{3}$.`,
+                    `<b>4-қадам ($A(2; 4)$ нүктесі арқылы түзу теңдеуін жазу):</b> $y - y_0 = k(x - x_0)$ формуласы бойынша:<br>
+                     1) $y - 4 = 3(x - 2) \\implies y = 3x - 2$<br>
+                     2) $y - 4 = -\\frac{1}{3}(x - 2) \\implies y = -\\frac{1}{3}x + \\frac{14}{3}$`
+                ],
+                answer: '$y = 3x - 2$ немесе $y = -\\frac{1}{3}x + \\frac{14}{3}$'
+            }
+        ];
+
+        const openedSolutions = new Set();
+
+        function renderCards(filter = 'all') {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            if (filter === 'easy' || filter === 'hard') {
+                container.className = 'max-w-2xl mx-auto grid grid-cols-1 gap-8';
+            } else {
+                container.className = 'grid grid-cols-1 md:grid-cols-2 gap-8';
+            }
+
+            const filtered = filter === 'all'
+                ? cardsData
+                : cardsData.filter(c => c.level === filter);
+
+            filtered.forEach(card => {
+                const isOpened = openedSolutions.has(card.id);
+
+                const cardEl = document.createElement('div');
+                cardEl.className = `${card.cardBg} rounded-3xl overflow-hidden cartoon-card flex flex-col justify-between`;
+
+                cardEl.innerHTML = `
+                    <div>
+                        <!-- Карточканың жоғарғы басы -->
+                        <div class="${card.headerBg} px-5 py-3.5 border-b-4 border-slate-900 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-white px-3 py-1 rounded-full border-2 border-slate-900 font-black text-xs sm:text-sm text-slate-900 shadow-[2px_2px_0px_#1E293B]">
+                                    ${card.levelTitle}
+                                </span>
+                                <span class="bg-slate-900 text-white px-2.5 py-1 rounded-full font-bold text-xs">
+                                    ${card.domain}
+                                </span>
+                            </div>
+                            <span class="text-3xl select-none">${card.mascot}</span>
+                        </div>
+
+                        <!-- Карточка мазмұны -->
+                        <div class="p-6">
+                            <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                                ${card.title}
+                            </h2>
+
+                            <!-- Өмірлік жағдаят мәтіні -->
+                            <div class="mt-4 bg-white rounded-2xl p-4 sm:p-5 border-3 border-slate-900 shadow-[4px_4px_0px_#1E293B] text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                                <p>${card.story}</p>
+                                <!-- Көрнекі сызба (SVG) -->
+                                <div class="mt-3 pt-2 border-t-2 border-dashed border-slate-200">
+                                    ${card.svgDiagram}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Төменгі бөлік: Батырма және шешім -->
+                    <div class="px-6 pb-6">
+                        <button
+                            onclick="toggleSolution(${card.id})"
+                            id="btn-sol-${card.id}"
+                            class="w-full cartoon-btn ${isOpened ? 'bg-slate-800 text-white' : 'bg-yellow-300 text-slate-900'} font-black py-3 px-5 rounded-2xl text-base sm:text-lg flex items-center justify-center gap-2">
+                            <span>${isOpened ? '🙈 Шешуін жасыру' : '🔍 Шешуін көру'}</span>
+                        </button>
+
+                        <!-- Шешім блогы -->
+                        <div id="solution-${card.id}" class="${isOpened ? 'block' : 'hidden'} mt-5 bg-white rounded-2xl p-5 border-3 border-slate-900 shadow-[4px_4px_0px_#1E293B] solution-box">
+                            <div class="flex items-center gap-2 mb-3 pb-2 border-b-2 border-dashed border-slate-300">
+                                <span class="text-xl">📝</span>
+                                <h3 class="font-black text-lg text-slate-900">Қадамдық талдау және шешімі:</h3>
+                            </div>
+
+                            <ul class="space-y-3 text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">
+                                ${card.steps.map(step => `<li class="bg-slate-50 p-3 rounded-xl border border-slate-200 overflow-x-auto">${step}</li>`).join('')}
+                            </ul>
+
+                            <!-- Соңғы жауап -->
+                            <div class="mt-4 bg-emerald-300 border-3 border-slate-900 rounded-xl p-3 text-center shadow-[3px_3px_0px_#1E293B]">
+                                <span class="font-black text-slate-900 text-base sm:text-lg">
+                                    ✅ Жауабы: ${card.answer}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(cardEl);
+            });
+
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise();
+            }
+        }
+
+        function toggleSolution(id) {
+            const solBox = document.getElementById(`solution-${id}`);
+            const btn = document.getElementById(`btn-sol-${id}`);
+
+            if (solBox.classList.contains('hidden')) {
+                solBox.classList.remove('hidden');
+                btn.innerHTML = '<span>🙈 Шешуін жасыру</span>';
+                btn.classList.remove('bg-yellow-300', 'text-slate-900');
+                btn.classList.add('bg-slate-800', 'text-white');
+
+                openedSolutions.add(id);
+                updateProgress();
+            } else {
+                solBox.classList.add('hidden');
+                btn.innerHTML = '<span>🔍 Шешуін көру</span>';
+                btn.classList.remove('bg-slate-800', 'text-white');
+                btn.classList.add('bg-yellow-300', 'text-slate-900');
+            }
+        }
+
+        function updateProgress() {
+            const total = cardsData.length;
+            const count = openedSolutions.size;
+            const percent = Math.round((count / total) * 100);
+
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${count} / ${total}`;
+        }
+
+        function filterCards(level) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-slate-900', 'scale-105');
+            });
+
+            const activeBtn = document.getElementById(`btn-${level}`);
+            if (activeBtn) {
+                activeBtn.classList.add('ring-4', 'ring-slate-900', 'scale-105');
+            }
+
+            renderCards(level);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCards('all');
+            document.getElementById('btn-all').classList.add('ring-4', 'ring-slate-900', 'scale-105');
+        });
+    </script>
+</body>
+</html>
